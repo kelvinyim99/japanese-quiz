@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日语入门刷题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #fef9f3 0%, #fce4ec 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+    color: #333;
+  }
+  .app {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    display: flex;
+    max-width: 920px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #fff5f7 0%, #fef9f3 100%);
+    padding: 32px 20px;
+    border-right: 1px solid #f0e0e0;
+  }
+  .sidebar h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #d84a6b;
+    margin-bottom: 2px;
+  }
+  .sidebar .subtitle {
+    color: #999;
+    font-size: 11px;
+    margin-bottom: 24px;
+  }
+  .category-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nav-btn {
+    text-align: left;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #666;
+    transition: all 0.15s;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+  .nav-btn:hover { background: rgba(216, 74, 107, 0.08); color: #d84a6b; }
+  .nav-btn.active {
+    background: #d84a6b;
+    color: white;
+    font-weight: 500;
+  }
+  .nav-btn .ch-num { font-size: 10px; opacity: 0.7; display: block; }
+  .main {
+    flex: 1;
+    padding: 32px 36px;
+    min-width: 0;
+  }
+  .picker-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .picker-row:last-of-type { margin-bottom: 20px; }
+  .picker-row.hide { display: none; }
+  .picker-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 8px 12px;
+    border: 1.5px solid #e5d4c0;
+    background: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #888;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .picker-btn:hover { border-color: #d84a6b; }
+  .picker-btn.active {
+    background: #d84a6b;
+    color: white;
+    border-color: #d84a6b;
+  }
+  .row-picker { gap: 6px; }
+  .row-btn {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .row-btn .sample {
+    display: inline-block;
+    margin-left: 4px;
+    font-family: "Klee One", "Hiragino Mincho ProN", serif;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .row-meta-btn {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #aaa;
+    border-color: #eee;
+    margin-left: auto;
+  }
+  .row-meta-btn:hover { color: #d84a6b; border-color: #d84a6b; background: white; }
+  .row-pool-warn {
+    width: 100%;
+    text-align: center;
+    color: #c62828;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .question {
+    text-align: center;
+    padding: 36px 20px;
+    background: linear-gradient(135deg, #fff5f7 0%, #fef4e8 100%);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .timer {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 12px;
+    color: #999;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255,255,255,0.8);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .question .prompt {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 12px;
+  }
+  .question .content {
+    font-size: 36px;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: 1px;
+    word-wrap: break-word;
+    line-height: 1.3;
+  }
+  .question .content.sentence { font-size: 22px; line-height: 1.7; }
+  .question .content.vocab-cn { font-size: 28px; }
+  .question .content.kana-big {
+    font-size: 80px;
+    font-family: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .choices.kana-mode .choice {
+    font-family: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif;
+    font-weight: 600;
+  }
+  .vocab-card .v-ja,
+  .breakdown-part .kanji,
+  .breakdown-part .hira,
+  .sentence-card .s-full {
+    font-family: "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", serif;
+  }
+  .question .hint { margin-top: 10px; font-size: 13px; color: #aaa; }
+  .blank {
+    display: inline-block; min-width: 50px; padding: 0 8px; margin: 0 3px;
+    background: #ffe082; border-radius: 6px; color: #d84315; font-weight: 700;
+  }
+  .speak-btn {
+    margin-top: 16px; background: white; border: 2px solid #d84a6b; color: #d84a6b;
+    width: 56px; height: 56px; border-radius: 50%; cursor: pointer; font-size: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .speak-btn:hover { background: #d84a6b; color: white; transform: scale(1.05); }
+  .speak-btn:active { transform: scale(0.95); }
+  .speak-btn.playing { background: #d84a6b; color: white; animation: pulse 0.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .voice-warn { font-size: 12px; color: #c62828; margin-top: 10px; display: none; }
+  .voice-warn.show { display: block; }
+  .audio-controls {
+    display: flex; gap: 14px; align-items: center; margin-bottom: 16px;
+    padding: 10px 14px; background: #f8f5f0; border-radius: 10px;
+    font-size: 12px; color: #888;
+  }
+  .audio-controls label { display: flex; align-items: center; gap: 6px; flex: 1; }
+  .audio-controls select, .audio-controls input[type=range] { flex: 1; font-family: inherit; font-size: 12px; }
+  .audio-controls select { border: 1px solid #e5d4c0; background: white; padding: 4px 6px; border-radius: 6px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choices.single-col { grid-template-columns: 1fr; }
+  .choices.four-col { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .choice {
+    padding: 18px; border: 2px solid #eee; background: white; border-radius: 12px;
+    cursor: pointer; font-size: 20px; font-weight: 600; color: #333;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .choices.text-mode .choice { font-size: 16px; padding: 14px 16px; text-align: left; letter-spacing: 0.5px; line-height: 1.4; }
+  .choices.kana-mode .choice { font-size: 32px; padding: 14px; text-align: center; }
+  .choice:hover:not(:disabled) { border-color: #d84a6b; transform: translateY(-2px); }
+  .choice:disabled { cursor: default; }
+  .choice.correct { background: #d4f5dd; border-color: #4caf50; color: #2e7d32; }
+  .choice.wrong { background: #ffe0e0; border-color: #e57373; color: #c62828; }
+  .choice.faded { opacity: 0.4; }
+  .feedback { margin-top: 20px; padding: 14px 16px; border-radius: 10px; font-size: 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.right { background: #e8f5e9; color: #2e7d32; text-align: center; }
+  .feedback.miss { background: #ffebee; color: #c62828; }
+  .feedback-header { font-weight: 600; margin-bottom: 12px; text-align: center; }
+  .breakdown { background: white; border-radius: 8px; padding: 12px; margin-top: 10px; }
+  .breakdown-parts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .breakdown-part { flex: 1; min-width: 70px; text-align: center; padding: 8px 10px; background: #fff5f7; border-radius: 8px; border: 1px solid #f5d4dc; }
+  .breakdown-part.has-change { background: #fff4e6; border-color: #ffcc80; }
+  .breakdown-part .kanji { font-size: 18px; font-weight: 600; color: #333; }
+  .breakdown-part .hira { font-size: 13px; color: #666; margin-top: 2px; }
+  .breakdown-part .roma { font-size: 12px; color: #888; margin-top: 2px; font-style: italic; }
+  .breakdown-notes { font-size: 12px; color: #555; }
+  .breakdown-note {
+    background: #fff4e6; border-left: 3px solid #ff9800; padding: 8px 10px;
+    margin-top: 6px; border-radius: 4px; color: #6d4c00; line-height: 1.5;
+  }
+  .breakdown-note b { color: #d84315; }
+  .vocab-card { background: white; border-radius: 8px; padding: 14px; text-align: center; margin-top: 8px; }
+  .vocab-card .v-ja { font-size: 26px; font-weight: 600; color: #333; }
+  .vocab-card .v-reading { font-size: 14px; color: #888; margin-top: 4px; }
+  .vocab-card .v-roma { font-size: 13px; color: #aaa; font-style: italic; margin-top: 2px; }
+  .vocab-card .v-cn { font-size: 16px; color: #d84a6b; margin-top: 8px; font-weight: 500; }
+  .sentence-card { background: white; border-radius: 8px; padding: 14px; margin-top: 8px; }
+  .sentence-card .s-full { font-size: 18px; color: #333; text-align: center; margin-bottom: 6px; }
+  .sentence-card .s-full b { color: #d84315; background: #ffe082; padding: 0 6px; border-radius: 4px; }
+  .sentence-card .s-cn { font-size: 13px; color: #888; text-align: center; }
+  .next-btn {
+    width: 100%; padding: 14px; margin-top: 16px; background: #d84a6b; color: white;
+    border: none; border-radius: 12px; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: none; font-family: inherit;
+  }
+  .next-btn:hover { background: #c43e5b; }
+  .next-btn.show { display: block; }
+
+  /* 章节统计表 */
+  .chapter-stats { margin-top: 28px; padding-top: 20px; border-top: 1px solid #f0e0e0; }
+  .chapter-stats-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .chapter-stats-head h3 { font-size: 14px; font-weight: 600; color: #555; }
+  .reset-btn {
+    padding: 5px 12px; border: 1px solid #e5d4c0; background: white;
+    border-radius: 6px; cursor: pointer; font-size: 12px; color: #888;
+    font-family: inherit;
+  }
+  .reset-btn:hover { border-color: #d84a6b; color: #d84a6b; }
+  .stats-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .stats-table th { text-align: right; padding: 8px 6px; color: #aaa; font-weight: 500; border-bottom: 1px solid #f0e0e0; }
+  .stats-table th:first-child { text-align: left; }
+  .stats-table td { text-align: right; padding: 8px 6px; color: #555; border-bottom: 1px solid #f8f0f0; }
+  .stats-table td:first-child { text-align: left; }
+  .stats-table tr.row-all td { font-weight: 600; color: #d84a6b; background: #fff8fa; }
+  .stats-table tr.row-active td { background: #fff5f7; }
+  .stats-table .val-rate { color: #4caf50; font-weight: 500; }
+  .stats-table tr.row-all .val-rate { color: #d84a6b; }
+
+  @media (max-width: 720px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #f0e0e0; padding: 20px; }
+    .category-nav { flex-direction: row; flex-wrap: wrap; }
+    .nav-btn { flex: 1; min-width: 140px; }
+    .main { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h1>日语入门刷题</h1>
+    <div class="subtitle">CFL1101 · Ali sensei</div>
+    <nav class="category-nav" id="categoryNav">
+      <button class="nav-btn" data-cat="kana"><span class="ch-num">第 1 章</span>🔤 五十音</button>
+      <button class="nav-btn active" data-cat="numbers"><span class="ch-num">第 2 章</span>🔢 数字</button>
+      <button class="nav-btn" data-cat="vocab"><span class="ch-num">第 3 章</span>💬 问候 / 词汇</button>
+      <button class="nav-btn" data-cat="sentence"><span class="ch-num">第 4 章</span>📝 介绍句型</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="picker-row" id="modePicker">
+      <button class="picker-btn active" data-mode="r2n">🎧 音 → 数字</button>
+      <button class="picker-btn" data-mode="n2r">👀 数字 → 音</button>
+    </div>
+
+    <div class="picker-row" id="rangePicker">
+      <button class="picker-btn" data-range="10">1–10</button>
+      <button class="picker-btn" data-range="100">1–100</button>
+      <button class="picker-btn" data-range="1000">1–1000</button>
+      <button class="picker-btn active" data-range="10000">1–10000</button>
+    </div>
+
+    <div class="picker-row row-picker" id="kanaRowPicker"></div>
+
+    <div class="question">
+      <div class="timer" id="timer">⏱ 0.0s</div>
+      <div class="prompt" id="prompt">听发音，选数字</div>
+      <div class="content" id="content">—</div>
+      <div class="hint" id="hint"></div>
+      <button class="speak-btn" id="speakBtn" title="播放发音 (按 R 重听)">🔊</button>
+      <div class="voice-warn" id="voiceWarn">⚠ 未检测到日语语音包，发音可能不准确</div>
+    </div>
+
+    <div class="audio-controls">
+      <label>音色 <select id="voiceSel"></select></label>
+      <label>语速 <input type="range" id="rateInp" min="0.6" max="1.3" step="0.05" value="1"></label>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">下一题 →</button>
+
+    <div class="chapter-stats">
+      <div class="chapter-stats-head">
+        <h3>📊 评估统计（按章节）</h3>
+        <button class="reset-btn" id="resetStatsBtn">重置</button>
+      </div>
+      <table class="stats-table">
+        <thead>
+          <tr><th>章节</th><th>答题</th><th>正确</th><th>正确率</th><th>平均用时</th><th>本次用时</th></tr>
+        </thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+// ==================== 五十音 ====================
+const kana = [
+  { ja: "あ", roma: "a", row: "a" }, { ja: "い", roma: "i", row: "a" }, { ja: "う", roma: "u", row: "a" }, { ja: "え", roma: "e", row: "a" }, { ja: "お", roma: "o", row: "a" },
+  { ja: "か", roma: "ka", row: "k" }, { ja: "き", roma: "ki", row: "k" }, { ja: "く", roma: "ku", row: "k" }, { ja: "け", roma: "ke", row: "k" }, { ja: "こ", roma: "ko", row: "k" },
+  { ja: "さ", roma: "sa", row: "s" }, { ja: "し", roma: "shi", row: "s" }, { ja: "す", roma: "su", row: "s" }, { ja: "せ", roma: "se", row: "s" }, { ja: "そ", roma: "so", row: "s" },
+  { ja: "た", roma: "ta", row: "t" }, { ja: "ち", roma: "chi", row: "t" }, { ja: "つ", roma: "tsu", row: "t" }, { ja: "て", roma: "te", row: "t" }, { ja: "と", roma: "to", row: "t" },
+  { ja: "な", roma: "na", row: "n" }, { ja: "に", roma: "ni", row: "n" }, { ja: "ぬ", roma: "nu", row: "n" }, { ja: "ね", roma: "ne", row: "n" }, { ja: "の", roma: "no", row: "n" },
+  { ja: "は", roma: "ha", row: "h" }, { ja: "ひ", roma: "hi", row: "h" }, { ja: "ふ", roma: "fu", row: "h" }, { ja: "へ", roma: "he", row: "h" }, { ja: "ほ", roma: "ho", row: "h" },
+  { ja: "ま", roma: "ma", row: "m" }, { ja: "み", roma: "mi", row: "m" }, { ja: "む", roma: "mu", row: "m" }, { ja: "め", roma: "me", row: "m" }, { ja: "も", roma: "mo", row: "m" },
+  { ja: "や", roma: "ya", row: "y" }, { ja: "ゆ", roma: "yu", row: "y" }, { ja: "よ", roma: "yo", row: "y" },
+  { ja: "ら", roma: "ra", row: "r" }, { ja: "り", roma: "ri", row: "r" }, { ja: "る", roma: "ru", row: "r" }, { ja: "れ", roma: "re", row: "r" }, { ja: "ろ", roma: "ro", row: "r" },
+  { ja: "わ", roma: "wa", row: "w" }, { ja: "を", roma: "wo", row: "w" }, { ja: "ん", roma: "n", row: "x" },
+];
+const kanaRowDefs = [
+  { code: "a", label: "a", sample: "あ" },
+  { code: "k", label: "k", sample: "か" },
+  { code: "s", label: "s", sample: "さ" },
+  { code: "t", label: "t", sample: "た" },
+  { code: "n", label: "n", sample: "な" },
+  { code: "h", label: "h", sample: "は" },
+  { code: "m", label: "m", sample: "ま" },
+  { code: "y", label: "y", sample: "や" },
+  { code: "r", label: "r", sample: "ら" },
+  { code: "w", label: "w", sample: "わ" },
+  { code: "x", label: "ん", sample: "" },
+];
+
+// ==================== 数字 ====================
+const ones = ["", "ichi", "ni", "san", "yon", "go", "roku", "nana", "hachi", "kyuu"];
+const onesHira = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+const onesKanji = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+function explainNumber(n) {
+  const parts = [];
+  const man = Math.floor(n / 10000);
+  if (man > 0) {
+    parts.push({
+      kanji: (man === 1 ? "一" : onesKanji[man]) + "万",
+      hira: (man === 1 ? "いち" : onesHira[man]) + "まん",
+      roma: (man === 1 ? "ichi" : ones[man]) + "man",
+      note: man === 1 ? "1万 必须读 <b>ichi</b>man，不能省略 ichi" : null,
+    });
+    n = n % 10000;
+  }
+  const sen = Math.floor(n / 1000);
+  if (sen > 0) {
+    let p = { kanji: onesKanji[sen] + "千" };
+    if (sen === 1) { p.kanji = "千"; p.hira = "せん"; p.roma = "sen"; }
+    else if (sen === 3) { p.hira = "さんぜん"; p.roma = "sanzen"; p.note = "浊音变化: san + sen → san<b>z</b>en"; }
+    else if (sen === 8) { p.hira = "はっせん"; p.roma = "hassen"; p.note = "促音变化: hachi + sen → ha<b>ss</b>en"; }
+    else { p.hira = onesHira[sen] + "せん"; p.roma = ones[sen] + "sen"; }
+    parts.push(p);
+    n = n % 1000;
+  }
+  const hyaku = Math.floor(n / 100);
+  if (hyaku > 0) {
+    let p = { kanji: onesKanji[hyaku] + "百" };
+    if (hyaku === 1) { p.kanji = "百"; p.hira = "ひゃく"; p.roma = "hyaku"; }
+    else if (hyaku === 3) { p.hira = "さんびゃく"; p.roma = "sanbyaku"; p.note = "浊音变化: san + hyaku → san<b>b</b>yaku"; }
+    else if (hyaku === 6) { p.hira = "ろっぴゃく"; p.roma = "roppyaku"; p.note = "促音+半浊音: roku + hyaku → ro<b>pp</b>yaku"; }
+    else if (hyaku === 8) { p.hira = "はっぴゃく"; p.roma = "happyaku"; p.note = "促音+半浊音: hachi + hyaku → ha<b>pp</b>yaku"; }
+    else { p.hira = onesHira[hyaku] + "ひゃく"; p.roma = ones[hyaku] + "hyaku"; }
+    parts.push(p);
+    n = n % 100;
+  }
+  const juu = Math.floor(n / 10);
+  if (juu > 0) {
+    let p = {};
+    if (juu === 1) { p.kanji = "十"; p.hira = "じゅう"; p.roma = "juu"; }
+    else { p.kanji = onesKanji[juu] + "十"; p.hira = onesHira[juu] + "じゅう"; p.roma = ones[juu] + "juu"; }
+    parts.push(p);
+    n = n % 10;
+  }
+  if (n > 0) parts.push({ kanji: onesKanji[n], hira: onesHira[n], roma: ones[n] });
+  return parts;
+}
+
+function numberToRomaji(n) {
+  if (n === 0) return "zero";
+  const parts = [];
+  const man = Math.floor(n / 10000);
+  if (man > 0) { parts.push((man === 1 ? "ichi" : ones[man]) + "man"); n = n % 10000; }
+  const sen = Math.floor(n / 1000);
+  if (sen > 0) {
+    if (sen === 1) parts.push("sen");
+    else if (sen === 3) parts.push("sanzen");
+    else if (sen === 8) parts.push("hassen");
+    else parts.push(ones[sen] + "sen");
+    n = n % 1000;
+  }
+  const hyaku = Math.floor(n / 100);
+  if (hyaku > 0) {
+    if (hyaku === 1) parts.push("hyaku");
+    else if (hyaku === 3) parts.push("sanbyaku");
+    else if (hyaku === 6) parts.push("roppyaku");
+    else if (hyaku === 8) parts.push("happyaku");
+    else parts.push(ones[hyaku] + "hyaku");
+    n = n % 100;
+  }
+  const juu = Math.floor(n / 10);
+  if (juu > 0) {
+    if (juu === 1) parts.push("juu");
+    else parts.push(ones[juu] + "juu");
+    n = n % 10;
+  }
+  if (n > 0) parts.push(ones[n]);
+  return parts.join(" ");
+}
+
+// ==================== 词汇 ====================
+const vocab = [
+  { ja: "おはようございます", reading: "おはようございます", roma: "ohayou gozaimasu", cn: "早上好", tag: "问候" },
+  { ja: "こんにちは", reading: "こんにちは", roma: "konnichiwa", cn: "你好 / 午安", tag: "问候" },
+  { ja: "こんばんは", reading: "こんばんは", roma: "konbanwa", cn: "晚上好", tag: "问候" },
+  { ja: "おやすみなさい", reading: "おやすみなさい", roma: "oyasumi nasai", cn: "晚安（睡前）", tag: "问候" },
+  { ja: "さようなら", reading: "さようなら", roma: "sayounara", cn: "再见", tag: "问候" },
+  { ja: "はじめまして", reading: "はじめまして", roma: "hajimemashite", cn: "初次见面", tag: "问候" },
+  { ja: "よろしくお願いします", reading: "よろしくおねがいします", roma: "yoroshiku onegaishimasu", cn: "请多关照", tag: "问候" },
+  { ja: "ありがとうございます", reading: "ありがとうございます", roma: "arigatou gozaimasu", cn: "谢谢", tag: "感谢" },
+  { ja: "すみません", reading: "すみません", roma: "sumimasen", cn: "对不起 / 不好意思", tag: "致歉" },
+  { ja: "はい", reading: "はい", roma: "hai", cn: "是 / 对", tag: "回应" },
+  { ja: "いいえ", reading: "いいえ", roma: "iie", cn: "不是", tag: "回应" },
+  { ja: "私", reading: "わたし", roma: "watashi", cn: "我", tag: "代词" },
+  { ja: "あなた", reading: "あなた", roma: "anata", cn: "你", tag: "代词" },
+  { ja: "先生", reading: "せんせい", roma: "sensei", cn: "老师", tag: "身份" },
+  { ja: "学生", reading: "がくせい", roma: "gakusei", cn: "学生", tag: "身份" },
+  { ja: "大学", reading: "だいがく", roma: "daigaku", cn: "大学", tag: "场所" },
+  { ja: "国際", reading: "こくさい", roma: "kokusai", cn: "国际", tag: "修饰" },
+  { ja: "中国", reading: "ちゅうごく", roma: "chuugoku", cn: "中国", tag: "国家" },
+  { ja: "名前", reading: "なまえ", roma: "namae", cn: "名字", tag: "名词" },
+  { ja: "歳", reading: "さい", roma: "sai", cn: "……岁（量词）", tag: "量词" },
+  { ja: "二十歳", reading: "はたち", roma: "hatachi", cn: "20岁（特殊读法）", tag: "数字" },
+];
+
+// ==================== 介绍句型 ====================
+const sentences = [
+  {
+    parts: [
+      { ja: "わたし", roma: "watashi" }, { ja: "の", roma: "no" }, { ja: "なまえ", roma: "namae" },
+      { ja: "は", roma: "wa" }, { ja: "アリ", roma: "Ali" }, { ja: "です", roma: "desu" },
+    ],
+    cn: "我的名字是 Ali。",
+    blanks: {
+      1: { answer: "no", note: "<b>no</b>（の）表所属/修饰，相当于「的」。watashi no namae = 我的名字" },
+      3: { answer: "wa", note: "<b>wa</b>（は）主题标记。引出要说的对象（写作 ha 但读 wa）" },
+      5: { answer: "desu", note: "<b>desu</b>（です）判断助动词（敬体），相当于「是」" },
+    }
+  },
+  {
+    parts: [
+      { ja: "わたし", roma: "watashi" }, { ja: "は", roma: "wa" }, { ja: "INTI国際大学", roma: "INTI kokusai daigaku" },
+      { ja: "の", roma: "no" }, { ja: "学生", roma: "gakusei" }, { ja: "です", roma: "desu" },
+    ],
+    cn: "我是 INTI 国际大学的学生。",
+    blanks: {
+      1: { answer: "wa", note: "<b>wa</b> 主题标记。watashi wa … desu = 我是 …" },
+      3: { answer: "no", note: "<b>no</b> 所属。INTI daigaku no gakusei = INTI大学的学生" },
+      5: { answer: "desu", note: "<b>desu</b> 敬体「是」" },
+    }
+  },
+  {
+    parts: [
+      { ja: "わたし", roma: "watashi" }, { ja: "は", roma: "wa" }, { ja: "中国", roma: "chuugoku" },
+      { ja: "から", roma: "kara" }, { ja: "来ました", roma: "kimashita" },
+    ],
+    cn: "我从中国来。",
+    blanks: {
+      1: { answer: "wa", note: "<b>wa</b> 主题标记" },
+      3: { answer: "kara", note: "<b>kara</b>（から）起点「从」。chuugoku kara kimashita = 从中国来" },
+    }
+  },
+  {
+    parts: [
+      { ja: "わたし", roma: "watashi" }, { ja: "は", roma: "wa" }, { ja: "二十歳", roma: "hatachi" }, { ja: "です", roma: "desu" },
+    ],
+    cn: "我 20 岁。（注：20 岁特殊读法 hatachi）",
+    blanks: {
+      1: { answer: "wa", note: "<b>wa</b> 主题标记" },
+      3: { answer: "desu", note: "<b>desu</b> 敬体「是」" },
+    }
+  },
+  {
+    parts: [
+      { ja: "はじめまして", roma: "hajimemashite" }, { ja: "、", roma: "," },
+      { ja: "アリ", roma: "Ali" }, { ja: "せんせい", roma: "sensei" }, { ja: "です", roma: "desu" },
+    ],
+    cn: "初次见面，我是 Ali 老师。",
+    blanks: {
+      4: { answer: "desu", note: "<b>desu</b> 敬体「是」。自我介绍常用句尾" },
+    }
+  },
+  {
+    parts: [
+      { ja: "お名前", roma: "o-namae" }, { ja: "は", roma: "wa" }, { ja: "何", roma: "nan" }, { ja: "ですか", roma: "desuka" },
+    ],
+    cn: "您叫什么名字？",
+    blanks: {
+      1: { answer: "wa", note: "<b>wa</b> 主题标记。o-namae wa = 名字（这个话题）……" },
+      3: { answer: "desuka", note: "<b>desuka</b> = desu + ka，疑问句句尾" },
+    }
+  },
+];
+
+const particlePool = ["wa", "no", "ga", "wo", "ni", "e", "de", "kara", "made", "to", "mo", "desu", "da", "desuka"];
+
+// ==================== 章节信息 ====================
+const chapterInfo = {
+  kana:     { num: 1, name: "五十音" },
+  numbers:  { num: 2, name: "数字" },
+  vocab:    { num: 3, name: "问候 / 词汇" },
+  sentence: { num: 4, name: "介绍句型" },
+};
+const chapterOrder = ["kana", "numbers", "vocab", "sentence"];
+
+// ==================== 状态 ====================
+let category = "numbers";
+let mode = "r2n";
+let maxRange = 10000;
+let currentQuestion = null;
+let questionStartTime = 0;
+let timerInterval = null;
+let jaVoices = [];
+let selectedVoice = null;
+
+const emptyChapterStats = () => ({ total: 0, correct: 0, totalTimeMs: 0, lastTimeMs: 0 });
+const chapterStats = {
+  kana: emptyChapterStats(),
+  numbers: emptyChapterStats(),
+  vocab: emptyChapterStats(),
+  sentence: emptyChapterStats(),
+};
+
+let selectedKanaRows = new Set(kanaRowDefs.map(r => r.code));
+
+// ==================== 持久化 ====================
+const itemStats = { kana: {}, vocab: {}, sentence: {} };
+
+function loadAllStats() {
+  try {
+    const d = JSON.parse(localStorage.getItem("jpQuizStats") || "{}");
+    if (d.kana) itemStats.kana = d.kana;
+    if (d.vocab) itemStats.vocab = d.vocab;
+    if (d.sentence) itemStats.sentence = d.sentence;
+    if (d.chapterStats) {
+      Object.keys(d.chapterStats).forEach(k => {
+        if (chapterStats[k]) chapterStats[k] = { ...emptyChapterStats(), ...d.chapterStats[k] };
+      });
+    }
+    if (Array.isArray(d.selectedKanaRows) && d.selectedKanaRows.length > 0) {
+      selectedKanaRows = new Set(d.selectedKanaRows);
+    }
+  } catch {}
+}
+function saveAllStats() {
+  try {
+    localStorage.setItem("jpQuizStats", JSON.stringify({
+      kana: itemStats.kana, vocab: itemStats.vocab, sentence: itemStats.sentence,
+      chapterStats,
+      selectedKanaRows: [...selectedKanaRows],
+    }));
+  } catch {}
+}
+
+function getWeight(stat) {
+  if (!stat) return 1;
+  return Math.pow(0.5, stat.streak || 0);
+}
+function updateItemStat(cat, key, isCorrect) {
+  if (!itemStats[cat]) return;
+  const map = itemStats[cat];
+  const s = map[key] || { correct: 0, wrong: 0, streak: 0 };
+  if (isCorrect) { s.correct++; s.streak++; }
+  else { s.wrong++; s.streak = 0; }
+  map[key] = s;
+}
+
+function weightedPick(items, weightFn) {
+  const weights = items.map((_, i) => weightFn(i));
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return items[randomInt(0, items.length - 1)];
+  let r = Math.random() * total;
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+
+loadAllStats();
+
+// ==================== 语音 ====================
+function loadVoices() {
+  const all = speechSynthesis.getVoices();
+  jaVoices = all.filter(v => v.lang === "ja-JP" || v.lang.startsWith("ja"));
+  const sel = document.getElementById("voiceSel");
+  sel.innerHTML = "";
+  if (jaVoices.length === 0) {
+    sel.innerHTML = "<option>无日语语音</option>";
+    document.getElementById("voiceWarn").classList.toggle("show", all.length > 0);
+    return;
+  }
+  document.getElementById("voiceWarn").classList.remove("show");
+  const preferred = ["Kyoko", "O-Ren", "Hattori", "Otoya"];
+  jaVoices.sort((a, b) => {
+    const ai = preferred.findIndex(p => a.name.includes(p));
+    const bi = preferred.findIndex(p => b.name.includes(p));
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+  jaVoices.forEach((v, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = v.name.replace(/\s*\(.*?\)\s*/g, "");
+    sel.appendChild(opt);
+  });
+  selectedVoice = jaVoices[0];
+  sel.onchange = () => { selectedVoice = jaVoices[parseInt(sel.value, 10)]; };
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window) || text == null || text === "") return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(String(text));
+  utter.lang = "ja-JP";
+  if (selectedVoice) utter.voice = selectedVoice;
+  utter.rate = parseFloat(document.getElementById("rateInp").value);
+  utter.pitch = 1.0;
+  const btn = document.getElementById("speakBtn");
+  utter.onstart = () => btn.classList.add("playing");
+  utter.onend = () => btn.classList.remove("playing");
+  utter.onerror = () => btn.classList.remove("playing");
+  speechSynthesis.speak(utter);
+}
+
+// ==================== 工具 ====================
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pickN(pool, n, exclude) {
+  return shuffle(pool.filter(x => x !== exclude)).slice(0, n);
+}
+function formatSeconds(ms) {
+  if (!ms || ms <= 0) return "—";
+  return (ms / 1000).toFixed(2) + "s";
+}
+
+// ==================== 题目生成器 ====================
+function newKanaQuestion() {
+  const pool = kana.filter(k => selectedKanaRows.has(k.row));
+  if (pool.length === 0) {
+    document.getElementById("content").innerHTML = "请至少选一行 →";
+    document.getElementById("content").className = "content";
+    document.getElementById("prompt").textContent = "";
+    document.getElementById("hint").textContent = "";
+    document.getElementById("choices").innerHTML = "";
+    stopTimer();
+    return;
+  }
+  const answer = weightedPick(pool, i => getWeight(itemStats.kana[kana.indexOf(pool[i])]));
+  const answerIdx = kana.indexOf(answer);
+  let distractorPool = pool.filter(k => k !== answer);
+  if (distractorPool.length < 3) {
+    // 候选不足，拉全表的其他字符补齐
+    const extras = kana.filter(k => k !== answer && !pool.includes(k));
+    distractorPool = [...distractorPool, ...extras];
+  }
+  const distractors = shuffle(distractorPool).slice(0, 3);
+  const shuffled = shuffle([answer, ...distractors]);
+
+  const contentEl = document.getElementById("content");
+  let answerValue;
+  if (mode === "r2n") {
+    // 看罗马音 → 选假名
+    contentEl.className = "content";
+    contentEl.innerHTML = answer.roma;
+    document.getElementById("prompt").textContent = "看罗马音，选对应的假名";
+    answerValue = answer.ja;
+  } else {
+    // 看假名 → 选罗马音
+    contentEl.className = "content kana-big";
+    contentEl.innerHTML = answer.ja;
+    document.getElementById("prompt").textContent = "看假名，选罗马音";
+    answerValue = answer.roma;
+  }
+  document.getElementById("hint").textContent = "";
+
+  currentQuestion = {
+    kind: "kana",
+    answerValue,
+    audio: answer.ja,
+    autoPlay: mode === "r2n",
+    item: answer,
+    statCat: "kana",
+    statKey: answerIdx,
+  };
+
+  renderChoices(shuffled.map(k => ({
+    value: mode === "r2n" ? k.ja : k.roma,
+    label: mode === "r2n" ? k.ja : k.roma,
+  })), answerValue, "kana-mode four-col");
+}
+
+function makeNumberDistractor(answer) {
+  const strategies = [
+    () => {
+      const digits = String(answer).split("");
+      const i = randomInt(0, digits.length - 1);
+      let d; do { d = String(randomInt(0, 9)); } while (d === digits[i]);
+      digits[i] = d;
+      return parseInt(digits.join(""), 10);
+    },
+    () => answer + randomInt(1, 9) * (Math.random() < 0.5 ? -1 : 1),
+    () => {
+      const digits = String(answer).split("");
+      if (digits.length < 2) return answer + randomInt(1, 9);
+      const i = randomInt(0, digits.length - 2);
+      [digits[i], digits[i + 1]] = [digits[i + 1], digits[i]];
+      return parseInt(digits.join(""), 10);
+    },
+    () => {
+      const order = Math.pow(10, randomInt(0, String(answer).length - 1));
+      return answer + order * randomInt(1, 9) * (Math.random() < 0.5 ? -1 : 1);
+    },
+  ];
+  return strategies[randomInt(0, strategies.length - 1)]();
+}
+
+function newNumberQuestion() {
+  const answer = randomInt(1, maxRange);
+  const choices = new Set([answer]);
+  let attempts = 0;
+  while (choices.size < 4 && attempts < 50) {
+    attempts++;
+    const d = makeNumberDistractor(answer);
+    if (d >= 1 && d <= maxRange * 1.2 && d !== answer) choices.add(d);
+  }
+  while (choices.size < 4) choices.add(randomInt(1, maxRange));
+
+  const shuffled = shuffle([...choices]);
+  currentQuestion = {
+    kind: "numbers",
+    answerValue: answer,
+    audio: String(answer),
+    autoPlay: mode === "r2n",
+  };
+
+  document.getElementById("content").className = "content";
+  if (mode === "r2n") {
+    document.getElementById("content").textContent = numberToRomaji(answer);
+    document.getElementById("prompt").textContent = "听发音，选数字";
+  } else {
+    document.getElementById("content").textContent = answer.toLocaleString();
+    document.getElementById("prompt").textContent = "看数字，选读音";
+  }
+  document.getElementById("hint").textContent = "";
+
+  renderChoices(shuffled.map(num => ({
+    value: num,
+    label: mode === "r2n" ? num.toLocaleString() : numberToRomaji(num),
+  })), answer, mode === "n2r" ? "text-mode" : "");
+}
+
+function newVocabQuestion() {
+  const answer = weightedPick(vocab, i => getWeight(itemStats.vocab[i]));
+  const answerIdx = vocab.indexOf(answer);
+  const distractors = shuffle(vocab.filter(v => v !== answer)).slice(0, 3);
+  const shuffled = shuffle([answer, ...distractors]);
+
+  currentQuestion = {
+    kind: "vocab",
+    answerValue: answer.ja,
+    audio: answer.ja,
+    autoPlay: false,
+    item: answer,
+    statCat: "vocab",
+    statKey: answerIdx,
+  };
+
+  const contentEl = document.getElementById("content");
+  if (mode === "r2n") {
+    contentEl.className = "content vocab-cn";
+    contentEl.innerHTML = answer.cn;
+    document.getElementById("prompt").textContent = "看意思，选对应的日语";
+  } else {
+    contentEl.className = "content";
+    contentEl.innerHTML = answer.roma;
+    document.getElementById("prompt").textContent = "看罗马音，选中文意思";
+  }
+  document.getElementById("hint").textContent = "";
+
+  renderChoices(shuffled.map(v => ({
+    value: v.ja,
+    label: mode === "r2n" ? v.roma : v.cn,
+  })), answer.ja, "text-mode");
+}
+
+function newSentenceQuestion() {
+  const all = [];
+  sentences.forEach((sent, sI) => {
+    Object.keys(sent.blanks).forEach(bI => all.push([sI, Number(bI)]));
+  });
+  const pair = weightedPick(all, i => getWeight(itemStats.sentence[`${all[i][0]}-${all[i][1]}`]));
+  const s = sentences[pair[0]];
+  const idx = pair[1];
+  const blank = s.blanks[idx];
+  const answer = blank.answer;
+
+  const distractors = pickN(particlePool, 3, answer);
+  const choices = shuffle([answer, ...distractors]);
+
+  const fullText = s.parts.map(p => p.ja).join("");
+  currentQuestion = {
+    kind: "sentence",
+    answerValue: answer,
+    audio: fullText,
+    autoPlay: false,
+    sentence: s,
+    blankIdx: idx,
+    blankInfo: blank,
+    statCat: "sentence",
+    statKey: `${pair[0]}-${pair[1]}`,
+  };
+
+  const sentenceHtml = s.parts.map((p, i) =>
+    i === idx ? `<span class="blank">?</span>` : `<span>${p.roma}</span>`
+  ).join(" ");
+  const contentEl = document.getElementById("content");
+  contentEl.className = "content sentence";
+  contentEl.innerHTML = sentenceHtml;
+  document.getElementById("prompt").textContent = "选填空（罗马音），按 🔊 可听日语发音";
+  document.getElementById("hint").textContent = `💡 意思: ${s.cn}`;
+
+  renderChoices(choices.map(p => ({ value: p, label: p })), answer, "");
+}
+
+// ==================== 通用渲染 ====================
+function renderChoices(items, answerValue, extraCls) {
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  const cls = ["choices"];
+  if (extraCls) cls.push(extraCls);
+  if (items.length > 0 && items[0].label.length > 6 && !extraCls.includes("four-col")) cls.push("single-col");
+  choicesEl.className = cls.join(" ");
+
+  items.forEach(it => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = it.label;
+    btn.dataset.value = it.value;
+    btn.onclick = () => handleAnswer(it.value, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById("feedback").classList.remove("show");
+  document.getElementById("nextBtn").classList.remove("show");
+
+  startTimer();
+  if (currentQuestion.autoPlay) speak(currentQuestion.audio);
+}
+
+function startTimer() {
+  questionStartTime = Date.now();
+  stopTimer();
+  const timerEl = document.getElementById("timer");
+  timerEl.textContent = "⏱ 0.0s";
+  timerInterval = setInterval(() => {
+    const elapsed = (Date.now() - questionStartTime) / 1000;
+    timerEl.textContent = `⏱ ${elapsed.toFixed(1)}s`;
+  }, 100);
+}
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function handleAnswer(picked, btn) {
+  const elapsed = Date.now() - questionStartTime;
+  stopTimer();
+  document.getElementById("timer").textContent = `⏱ ${formatSeconds(elapsed)}`;
+
+  const buttons = document.querySelectorAll(".choice");
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.value === String(currentQuestion.answerValue)) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+    else b.classList.add("faded");
+  });
+
+  const isCorrect = String(picked) === String(currentQuestion.answerValue);
+  const fb = document.getElementById("feedback");
+  if (isCorrect) {
+    fb.textContent = "✓ 正确！";
+    fb.className = "feedback show right";
+  } else {
+    fb.innerHTML = renderExplanation();
+    fb.className = "feedback show miss";
+    setTimeout(() => speak(currentQuestion.audio), 200);
+  }
+
+  // 更新统计
+  const cs = chapterStats[category];
+  cs.total++;
+  if (isCorrect) cs.correct++;
+  cs.totalTimeMs += elapsed;
+  cs.lastTimeMs = elapsed;
+  if (currentQuestion.statCat) {
+    updateItemStat(currentQuestion.statCat, currentQuestion.statKey, isCorrect);
+  }
+  saveAllStats();
+  renderStatsTable();
+
+  document.getElementById("nextBtn").classList.add("show");
+}
+
+function renderExplanation() {
+  if (currentQuestion.kind === "numbers") return renderNumberExplanation(currentQuestion.answerValue);
+  if (currentQuestion.kind === "vocab") return renderVocabExplanation(currentQuestion.item);
+  if (currentQuestion.kind === "sentence") return renderSentenceExplanation(currentQuestion.sentence, currentQuestion.blankIdx, currentQuestion.blankInfo);
+  if (currentQuestion.kind === "kana") return renderKanaExplanation(currentQuestion.item);
+  return "";
+}
+
+function renderNumberExplanation(n) {
+  const parts = explainNumber(n);
+  const partsHtml = parts.map(p => `
+    <div class="breakdown-part${p.note ? " has-change" : ""}">
+      <div class="kanji">${p.kanji}</div>
+      <div class="hira">${p.hira}</div>
+      <div class="roma">${p.roma}</div>
+    </div>
+  `).join("");
+  const notes = parts.filter(p => p.note).map(p =>
+    `<div class="breakdown-note">💡 <b>${p.kanji}</b>: ${p.note}</div>`
+  ).join("");
+  return `
+    <div class="feedback-header">✗ 正确答案是 ${n.toLocaleString()} = ${numberToRomaji(n)}</div>
+    <div class="breakdown">
+      <div class="breakdown-parts">${partsHtml}</div>
+      ${notes ? `<div class="breakdown-notes">${notes}</div>` : ""}
+    </div>
+  `;
+}
+
+function renderVocabExplanation(v) {
+  return `
+    <div class="feedback-header">✗ 正确答案</div>
+    <div class="vocab-card">
+      <div class="v-ja">${v.ja}</div>
+      <div class="v-reading">${v.reading}</div>
+      <div class="v-roma">${v.roma}</div>
+      <div class="v-cn">${v.cn}</div>
+    </div>
+  `;
+}
+
+function renderSentenceExplanation(s, idx, info) {
+  const sentenceHtml = s.parts.map((p, i) =>
+    i === idx ? `<b>${p.roma}</b>` : p.roma
+  ).join(" ");
+  return `
+    <div class="feedback-header">✗ 正确答案: ${info.answer}</div>
+    <div class="sentence-card">
+      <div class="s-full">${sentenceHtml}</div>
+      <div class="s-cn">${s.cn}</div>
+    </div>
+    <div class="breakdown-note" style="margin-top:10px;">💡 ${info.note}</div>
+  `;
+}
+
+function renderKanaExplanation(k) {
+  return `
+    <div class="feedback-header">✗ 正确答案</div>
+    <div class="vocab-card">
+      <div class="v-ja" style="font-size:48px;">${k.ja}</div>
+      <div class="v-roma" style="font-size:18px;">${k.roma}</div>
+    </div>
+  `;
+}
+
+// ==================== 章节统计表 ====================
+function renderStatsTable() {
+  const all = { total: 0, correct: 0, totalTimeMs: 0, lastTimeMs: 0 };
+  let mostRecentCat = null;
+  let mostRecentTime = 0;
+  chapterOrder.forEach(c => {
+    const s = chapterStats[c];
+    all.total += s.total;
+    all.correct += s.correct;
+    all.totalTimeMs += s.totalTimeMs;
+    if (s.total > 0 && s.lastTimeMs > 0) {
+      // 用最近活动的章节的 lastTimeMs 作为"全部"的本次用时
+      mostRecentTime = s.lastTimeMs;
+    }
+  });
+  all.lastTimeMs = chapterStats[category].lastTimeMs || mostRecentTime;
+
+  const rowHtml = (label, s, rowCls) => {
+    const rate = s.total > 0 ? Math.round(s.correct / s.total * 100) + "%" : "—";
+    const avg = s.total > 0 ? (s.totalTimeMs / s.total / 1000).toFixed(2) + "s" : "—";
+    const last = s.lastTimeMs > 0 ? (s.lastTimeMs / 1000).toFixed(2) + "s" : "—";
+    return `<tr${rowCls ? ' class="' + rowCls + '"' : ''}>
+      <td>${label}</td>
+      <td>${s.total}</td>
+      <td>${s.correct}</td>
+      <td class="val-rate">${rate}</td>
+      <td>${avg}</td>
+      <td>${last}</td>
+    </tr>`;
+  };
+
+  const rows = [rowHtml("🎯 全部", all, "row-all")];
+  chapterOrder.forEach(c => {
+    const info = chapterInfo[c];
+    rows.push(rowHtml(`第 ${info.num} 章 · ${info.name}`, chapterStats[c], c === category ? "row-active" : ""));
+  });
+  document.getElementById("statsBody").innerHTML = rows.join("");
+}
+
+// ==================== 调度 ====================
+function newQuestion() {
+  if (category === "kana") newKanaQuestion();
+  else if (category === "numbers") newNumberQuestion();
+  else if (category === "vocab") newVocabQuestion();
+  else if (category === "sentence") newSentenceQuestion();
+}
+
+function renderKanaRowPicker() {
+  const el = document.getElementById("kanaRowPicker");
+  el.innerHTML = "";
+  kanaRowDefs.forEach(r => {
+    const btn = document.createElement("button");
+    btn.className = "picker-btn row-btn" + (selectedKanaRows.has(r.code) ? " active" : "");
+    btn.dataset.row = r.code;
+    btn.innerHTML = r.sample
+      ? `${r.label}<span class="sample">${r.sample}</span>`
+      : `${r.label}`;
+    el.appendChild(btn);
+  });
+  const allBtn = document.createElement("button");
+  allBtn.className = "picker-btn row-meta-btn";
+  allBtn.id = "selectAllRowsBtn";
+  allBtn.textContent = selectedKanaRows.size === kanaRowDefs.length ? "清空" : "全选";
+  el.appendChild(allBtn);
+}
+
+function updateModePicker() {
+  const modePicker = document.getElementById("modePicker");
+  const rangePicker = document.getElementById("rangePicker");
+  const kanaRowPicker = document.getElementById("kanaRowPicker");
+  const buttons = modePicker.querySelectorAll(".picker-btn");
+
+  rangePicker.classList.add("hide");
+  kanaRowPicker.classList.add("hide");
+  modePicker.classList.remove("hide");
+
+  if (category === "kana") {
+    buttons[0].textContent = "🎧 罗马音 → 假名";
+    buttons[1].textContent = "👀 假名 → 罗马音";
+    kanaRowPicker.classList.remove("hide");
+    renderKanaRowPicker();
+  } else if (category === "numbers") {
+    rangePicker.classList.remove("hide");
+    buttons[0].textContent = "🎧 音 → 数字";
+    buttons[1].textContent = "👀 数字 → 音";
+  } else if (category === "vocab") {
+    buttons[0].textContent = "🎧 意 → 日语";
+    buttons[1].textContent = "👀 日 → 意思";
+  } else {
+    modePicker.classList.add("hide");
+  }
+}
+
+// ==================== 事件 ====================
+document.getElementById("speakBtn").onclick = () => {
+  if (currentQuestion) speak(currentQuestion.audio);
+};
+document.getElementById("nextBtn").onclick = newQuestion;
+
+document.getElementById("categoryNav").addEventListener("click", e => {
+  const btn = e.target.closest(".nav-btn");
+  if (!btn) return;
+  document.querySelectorAll("#categoryNav .nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  category = btn.dataset.cat;
+  mode = "r2n";
+  document.querySelectorAll("#modePicker .picker-btn").forEach((b, i) => {
+    b.classList.toggle("active", i === 0);
+  });
+  updateModePicker();
+  newQuestion();
+  renderStatsTable();
+});
+
+document.getElementById("rangePicker").addEventListener("click", e => {
+  const btn = e.target.closest(".picker-btn");
+  if (!btn) return;
+  document.querySelectorAll("#rangePicker .picker-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  maxRange = parseInt(btn.dataset.range, 10);
+  newQuestion();
+});
+
+document.getElementById("modePicker").addEventListener("click", e => {
+  const btn = e.target.closest(".picker-btn");
+  if (!btn) return;
+  document.querySelectorAll("#modePicker .picker-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  mode = btn.dataset.mode;
+  newQuestion();
+});
+
+document.getElementById("kanaRowPicker").addEventListener("click", e => {
+  const meta = e.target.closest("#selectAllRowsBtn");
+  if (meta) {
+    if (selectedKanaRows.size === kanaRowDefs.length) {
+      selectedKanaRows = new Set();
+    } else {
+      selectedKanaRows = new Set(kanaRowDefs.map(r => r.code));
+    }
+    renderKanaRowPicker();
+    saveAllStats();
+    if (category === "kana") newQuestion();
+    return;
+  }
+  const btn = e.target.closest(".row-btn");
+  if (!btn) return;
+  const code = btn.dataset.row;
+  if (selectedKanaRows.has(code)) {
+    selectedKanaRows.delete(code);
+  } else {
+    selectedKanaRows.add(code);
+  }
+  renderKanaRowPicker();
+  saveAllStats();
+  if (category === "kana") newQuestion();
+});
+
+document.getElementById("resetStatsBtn").onclick = () => {
+  if (!confirm("确定要清空所有章节的统计数据和掌握进度吗？")) return;
+  chapterOrder.forEach(c => { chapterStats[c] = emptyChapterStats(); });
+  itemStats.kana = {};
+  itemStats.vocab = {};
+  itemStats.sentence = {};
+  saveAllStats();
+  renderStatsTable();
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "4") {
+    const buttons = document.querySelectorAll(".choice:not(:disabled)");
+    const i = parseInt(e.key, 10) - 1;
+    if (buttons[i]) buttons[i].click();
+  } else if (e.key === " " || e.key === "Enter") {
+    const next = document.getElementById("nextBtn");
+    if (next.classList.contains("show")) { e.preventDefault(); next.click(); }
+  } else if (e.key.toLowerCase() === "r" && currentQuestion) {
+    speak(currentQuestion.audio);
+  }
+});
+
+updateModePicker();
+newQuestion();
+renderStatsTable();
+</script>
+</body>
+</html>
